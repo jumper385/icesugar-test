@@ -2,50 +2,35 @@ library ieee;
 use ieee.std_logic_1164.all;
 
 entity top is
-	port (
-		a_i : in std_logic;
-		b_i : in std_logic;
-		c_i : in std_logic;
-		d_o : out std_logic
-	);
+        port (
+                d_o : out std_logic
+        );
 end top;
 
 architecture rtl of top is
-	component and2 
-		port (
-			a : in std_logic;
-			b : in std_logic;
-			y : out std_logic
-		);
-	end component;
 
-	component or2 
-		port (
-			a : in std_logic;
-			b : in std_logic;
-			y : out std_logic
-		);
-	end component;
+        COMPONENT SB_HFOSC
+                GENERIC (CLKHF_DIV : STRING := "0b00");
+                PORT (
+                        CLKHFEN : IN STD_LOGIC;
+                        CLKHFPU : IN STD_LOGIC;
+                        CLKHF : OUT STD_LOGIC
+                );
+        END COMPONENT;
 
-	signal and2_o : std_logic;
-	signal or2_o : std_logic;
+        SIGNAL clk_hf : std_logic;
 
 begin
 
-	and_inst : and2
-	port map (
-		a => a_i, 
-		b => b_i,
-		y => and2_o
-	);
+        u_osc : SB_HFOSC
+        GENERIC MAP(CLKHF_DIV => "0b00")
+        PORT MAP(
+                CLKHFEN => '1',
+                CLKHFPU => '1',
+                CLKHF => clk_hf
+        );
 
-	or_inst : or2
-	port map (
-		a => and2_o,
-		b => c_i,
-		y => or2_o
-	);
-	
-	d_o <= or2_o;
+
+        d_o <= clk_hf;
 
 end architecture;
